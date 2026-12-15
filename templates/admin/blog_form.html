@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit ' + post.title if post.id else 'New Article' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' + post.title if post.id else 'New Article' }}</h1>
+<div class="split">
+  <form method="post" enctype="multipart/form-data" class="stack card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="title">Title</label><input id="title" name="title" type="text" value="{{ post.title or '' }}" required></div>
+    <div class="row2">
+      <div class="field"><label for="slug">Slug</label><input id="slug" name="slug" type="text" value="{{ post.slug or '' }}"></div>
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          {% for st in ['draft', 'scheduled', 'published'] %}
+          <option value="{{ st }}" {{ 'selected' if post.status == st }}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field"><label for="published_at">Published At (ISO)</label><input id="published_at" name="published_at" type="text" value="{{ post.published_at.isoformat() if post.published_at else '' }}"></div>
+      <div class="field"><label for="tags">Tags (comma-separated)</label><input id="tags" name="tags" type="text" value="{{ (post.tags or []) | map(attribute='name') | join(', ') }}"></div>
+      <div class="field">
+        <label for="author_id">Author</label>
+        <select id="author_id" name="author_id">
+          <option value="">None</option>
+          {% for a in authors %}<option value="{{ a.id }}" {{ 'selected' if post.author_id == a.id }}>{{ a.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="division_id">Division</label>
+        <select id="division_id" name="division_id">
+          <option value="">Company-wide</option>
+          {% for d in divisions %}<option value="{{ d.id }}" {{ 'selected' if post.division_id == d.id }}>{{ d.name }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="field"><label for="excerpt">Excerpt</label><textarea id="excerpt" name="excerpt" rows="2">{{ post.excerpt or '' }}</textarea></div>
+    <div class="field"><label for="body_md">Body (Markdown)</label><textarea id="body_md" name="body_md" class="code" style="min-height:320px;">{{ post.body_md or '' }}</textarea></div>
+    <div class="field"><label for="cover_file">Cover Image (WebP converted)</label><input id="cover_file" name="cover_file" type="file" accept="image/*"><input name="cover_url" type="text" value="{{ post.cover or '' }}" placeholder="Or URL"></div>
+    <div class="row2">
+      <div class="field"><label for="seo_title">SEO Title</label><input id="seo_title" name="seo_title" type="text" value="{{ post.seo_title or '' }}"></div>
+      <div class="field"><label for="seo_description">SEO Description</label><input id="seo_description" name="seo_description" type="text" value="{{ post.seo_description or '' }}"></div>
+    </div>
+    <div class="field"><label for="canonical_url">Canonical URL (optional)</label><input id="canonical_url" name="canonical_url" type="url" value="{{ post.canonical_url or '' }}"></div>
+    <label class="check"><input type="checkbox" name="is_featured" {{ 'checked' if post.is_featured }}> Featured post</label>
+    <div><button class="btn primary" type="submit">Save Article</button></div>
+  </form>
+  <div class="card">
+    <h2 style="margin-top:0;">Preview</h2>
+    <div class="prose-preview">{{ preview_html | safe }}</div>
+  </div>
+</div>
+{% endblock %}

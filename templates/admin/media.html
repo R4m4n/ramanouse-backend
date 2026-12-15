@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}Media Library{% endblock %}
+{% block content %}
+<h1>Media Library (WebP + Responsive Variants)</h1>
+<form method="post" enctype="multipart/form-data" class="card stack" style="margin-bottom:20px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row2">
+    <div class="field"><label for="image_file">Image File (PNG/JPEG/WebP)</label><input id="image_file" name="image_file" type="file" accept="image/*" required></div>
+    <div class="field"><label for="alt">Alt Text (required)</label><input id="alt" name="alt" type="text" required></div>
+  </div>
+  <div><button class="btn primary" type="submit">Upload & Convert to WebP</button></div>
+</form>
+
+<div class="grid">
+  {% for a in assets %}
+  <div class="card">
+    <img src="{{ a.path }}" alt="{{ a.alt }}" style="width:100%; height:140px; object-fit:cover; border-radius:10px; background:var(--bg);">
+    <p style="margin:8px 0 4px;"><strong>{{ a.alt }}</strong></p>
+    <p class="mono muted" style="word-break:break-all; margin:0;">{{ a.path }}</p>
+    <p class="mono muted" style="margin:4px 0 0;">{{ a.width }}×{{ a.height }} · {{ a.variants | length }} sizes</p>
+  </div>
+  {% else %}
+  <div class="card muted">No uploaded media assets yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

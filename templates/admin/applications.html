@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% block title %}Job Applications{% endblock %}
+{% block content %}
+<h1>Job Applications</h1>
+<div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+  <a class="btn {{ 'primary' if not status }}" href="{{ url_for('admin.applications_list') }}">All</a>
+  {% for st in ['new', 'reviewing', 'shortlisted', 'rejected', 'hired'] %}
+    <a class="btn {{ 'primary' if status == st }}" href="{{ url_for('admin.applications_list', status=st) }}">{{ st }}</a>
+  {% endfor %}
+</div>
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>Candidate</th><th>Role</th><th>Email</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+    <tbody>
+      {% for a in apps %}
+      <tr>
+        <td><strong>{{ a.name }}</strong></td>
+        <td>{{ a.job.title if a.job else '—' }}</td>
+        <td class="mono">{{ a.email }}</td>
+        <td><span class="pill {{ 'warn' if a.status == 'new' else 'ok' }}">{{ a.status }}</span></td>
+        <td class="mono">{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td><a href="{{ url_for('admin.application_detail', app_id=a.id) }}">Review →</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="muted">No applications found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

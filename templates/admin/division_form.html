@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit ' + div.name if div.id else 'New Division' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' + div.name if div.id else 'New Division' }}</h1>
+<form method="post" class="stack card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row2">
+    <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" value="{{ div.name or '' }}" required></div>
+    <div class="field"><label for="slug">Slug</label><input id="slug" name="slug" type="text" value="{{ div.slug or '' }}"></div>
+    <div class="field"><label for="number_label">Number Label</label><input id="number_label" name="number_label" type="text" value="{{ div.number_label or '01' }}"></div>
+    <div class="field"><label for="icon">Lucide Icon Name</label><input id="icon" name="icon" type="text" value="{{ div.icon or 'layers' }}"></div>
+    <div class="field"><label for="sort_order">Sort Order</label><input id="sort_order" name="sort_order" type="number" value="{{ div.sort_order or 0 }}"></div>
+  </div>
+  <div class="field"><label for="tagline">Tagline</label><input id="tagline" name="tagline" type="text" value="{{ div.tagline or '' }}"></div>
+  <div class="field"><label for="description_md">Mission / Description (Markdown)</label><textarea id="description_md" name="description_md" class="code">{{ div.description_md or '' }}</textarea></div>
+  <div class="row2">
+    <div class="field"><label for="seo_title">SEO Title</label><input id="seo_title" name="seo_title" type="text" value="{{ div.seo_title or '' }}"></div>
+    <div class="field"><label for="seo_description">SEO Description</label><input id="seo_description" name="seo_description" type="text" value="{{ div.seo_description or '' }}"></div>
+  </div>
+  <label class="check"><input type="checkbox" name="is_visible" {{ 'checked' if div.is_visible is not sameas false }}> Visible on public website</label>
+  <div><button class="btn primary" type="submit">Save Division</button></div>
+</form>
+{% endblock %}

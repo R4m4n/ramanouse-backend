@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+  <h1>Products</h1>
+  <a class="btn primary" href="{{ url_for('admin.product_edit') }}">New Product</a>
+</div>
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>Name</th><th>Division</th><th>Status</th><th>Legal Mode</th><th>Featured</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td><strong>{{ p.name }}</strong><br><span class="mono muted">{{ p.slug }}</span></td>
+        <td class="mono">{{ p.division.number_label }} · {{ p.division.name }}</td>
+        <td><span class="pill {{ 'ok' if p.status == 'live' else 'warn' }}">{{ p.status }}</span></td>
+        <td class="mono">{{ p.legal_mode }}</td>
+        <td>{{ 'Yes' if p.is_featured else 'No' }}</td>
+        <td class="mono">
+          <a href="{{ url_for('admin.product_edit', product_id=p.id) }}">Edit</a> ·
+          <a href="{{ url_for('admin.product_media', product_id=p.id) }}">Media ({{ p.media | length }})</a> ·
+          <a href="{{ url_for('admin.product_inventory', product_id=p.id) }}">Privacy Inventory</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

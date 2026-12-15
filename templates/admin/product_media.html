@@ -1,0 +1,78 @@
+{% extends "admin/base.html" %}
+{% block title %}Media · {{ prod.name }}{% endblock %}
+{% block content %}
+<p class="mono"><a href="{{ url_for('admin.product_edit', product_id=prod.id) }}">← Back to {{ prod.name }}</a></p>
+<h1>Media Gallery — {{ prod.name }}</h1>
+
+<div class="split">
+  <form method="post" enctype="multipart/form-data" class="stack card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add">
+    <h2 style="margin-top:0;">Add Screenshot / Video</h2>
+    <div class="field"><label for="image_file">Upload Image (auto-converted to WebP + responsive widths)</label><input id="image_file" name="image_file" type="file" accept="image/*"></div>
+    <div class="field"><label for="url">Or External / YouTube URL</label><input id="url" name="url" type="url" placeholder="https://..."></div>
+    <div class="field"><label for="alt">Alt Text (required for accessibility)</label><input id="alt" name="alt" type="text" required></div>
+    <div class="row2">
+      <div class="field"><label for="type">Type</label><select id="type" name="type"><option value="screenshot">Screenshot</option><option value="video">Video</option></select></div>
+      <div class="field"><label for="device_frame">Device Frame</label><select id="device_frame" name="device_frame"><option value="browser">Browser</option><option value="phone">Phone</option><option value="none">None</option></select></div>
+    </div>
+    <div><button class="btn primary" type="submit">Add Media</button></div>
+  </form>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Current Gallery (drag rows to reorder)</h2>
+    <ul id="media-list" style="list-style:none; padding:0; margin:0; display:grid; gap:10px;">
+      {% for m in prod.media %}
+      <li draggable="true" data-id="{{ m.id }}" style="display:flex; align-items:center; gap:12px; padding:10px; border:1px solid var(--border); border-radius:12px; background:var(--bg); cursor:grab;">
+        {% if m.type == 'screenshot' %}
+          <img src="{{ m.url }}" alt="{{ m.alt }}" width="64" height="48" style="object-fit:cover; border-radius:6px;">
+        {% endif %}
+        <div style="flex:1;">
+          <strong>{{ m.alt }}</strong>
+          <div class="mono muted">{{ m.type }} · {{ m.device_frame }}</div>
+        </div>
+        <form method="post" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="media_id" value="{{ m.id }}">
+          <button class="btn danger" type="submit">Delete</button>
+        </form>
+      </li>
+      {% else %}
+      <li class="muted">No screenshots or videos uploaded yet.</li>
+      {% endfor %}
+    </ul>
+    {% if prod.media %}
+    <form method="post" id="reorder-form" style="margin-top:14px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="reorder">
+      <input type="hidden" name="order_ids" id="order-ids" value="">
+      <button class="btn" type="submit">Save New Order</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<script>
+  (function () {
+    const list = document.getElementById('media-list');
+    const input = document.getElementById('order-ids');
+    if (!list || !input) return;
+    let dragging = null;
+    const sync = () => {
+      input.value = Array.from(list.querySelectorAll('li[data-id]')).map(el => el.dataset.id).join(',');
+    };
+    sync();
+    list.addEventListener('dragstart', (e) => { dragging = e.target.closest('li[data-id]'); });
+    list.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      const target = e.target.closest('li[data-id]');
+      if (dragging && target && dragging !== target) {
+        const rect = target.getBoundingClientRect();
+        const after = (e.clientY - rect.top) > rect.height / 2;
+        list.insertBefore(dragging, after ? target.nextSibling : target);
+        sync();
+      }
+    });
+  })();
+</script>
+{% endblock %}

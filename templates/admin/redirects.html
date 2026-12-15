@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}Redirects{% endblock %}
+{% block content %}
+<h1>URL Redirects (301 / 308)</h1>
+<form method="post" class="card stack" style="margin-bottom:20px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="action" value="add">
+  <div class="row2">
+    <div class="field"><label for="from_path">From Path</label><input id="from_path" name="from_path" type="text" placeholder="/old-slug" required></div>
+    <div class="field"><label for="to_path">To Path or External URL</label><input id="to_path" name="to_path" type="text" placeholder="/new-slug or https://..." required></div>
+    <div class="field"><label for="code">Status Code</label><select id="code" name="code"><option value="301">301</option><option value="308">308</option></select></div>
+  </div>
+  <div><button class="btn primary" type="submit">Save Redirect</button></div>
+</form>
+
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>From</th><th>To</th><th>Code</th><th></th></tr></thead>
+    <tbody>
+      {% for r in items %}
+      <tr>
+        <td class="mono">{{ r.from_path }}</td>
+        <td class="mono">{{ r.to_path }}</td>
+        <td class="mono">{{ r.code }}</td>
+        <td>
+          <form method="post" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="redirect_id" value="{{ r.id }}">
+            <button class="btn danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

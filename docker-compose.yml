@@ -1,0 +1,96 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: ramanouse_db
+    environment:
+      MYSQL_DATABASE: ramanouse
+      MYSQL_USER: ramanouse
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ramanouse}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-rootpass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ramanouse_api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DB_HOST: db
+      DB_PORT: "3306"
+      SQLALCHEMY_DATABASE_URI: mysql+pymysql://ramanouse:${MYSQL_PASSWORD:-ramanouse}@db:3306/ramanouse?charset=utf8mb4
+      UPLOAD_PUBLIC_DIR: /data/uploads/public
+      UPLOAD_PRIVATE_DIR: /data/uploads/private
+      FRONTEND_URL: http://web:3000
+    volumes:
+      - uploads-public:/data/uploads/public
+      - uploads-private:/data/uploads/private
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ramanouse_worker
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DB_HOST: db
+      DB_PORT: "3306"
+      SQLALCHEMY_DATABASE_URI: mysql+pymysql://ramanouse:${MYSQL_PASSWORD:-ramanouse}@db:3306/ramanouse?charset=utf8mb4
+      UPLOAD_PUBLIC_DIR: /data/uploads/public
+      UPLOAD_PRIVATE_DIR: /data/uploads/private
+    command: ["python", "worker.py"]
+    volumes:
+      - uploads-public:/data/uploads/public
+      - uploads-private:/data/uploads/private
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../ramanouse-frontend
+      dockerfile: Dockerfile
+      args:
+        API_URL: http://api:8000
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.ramanouse.com}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://ramanouse.com}
+    container_name: ramanouse_web
+    env_file:
+      - path: ../ramanouse-frontend/.env.local
+        required: false
+    environment:
+      API_URL: http://api:8000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.ramanouse.com}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://ramanouse.com}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-change-me-revalidate-secret}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  uploads-public:
+  uploads-private:

@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}Team{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+  <h1>Team Members</h1>
+  <a class="btn primary" href="{{ url_for('admin.team_edit') }}">Add Team Member</a>
+</div>
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>Name</th><th>Role</th><th>Show on Site</th><th>Blog Author</th><th></th></tr></thead>
+    <tbody>
+      {% for m in members %}
+      <tr>
+        <td><strong>{{ m.name }}</strong></td>
+        <td>{{ m.role }}</td>
+        <td><span class="pill {{ 'ok' if m.show_on_site else 'warn' }}">{{ 'Visible' if m.show_on_site else 'Hidden' }}</span></td>
+        <td class="mono">{{ 'Yes' if m.is_author else 'No' }}</td>
+        <td><a href="{{ url_for('admin.team_edit', member_id=m.id) }}">Edit →</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">No team members added yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

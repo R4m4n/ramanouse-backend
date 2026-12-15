@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}Set up 2FA{% endblock %}
+{% block content %}
+<div style="max-width: 480px; margin: 56px auto;">
+  <div class="card">
+    <p class="mono muted">TWO-FACTOR AUTHENTICATION REQUIRED</p>
+    <h1 style="margin-top:0;">Scan QR Code</h1>
+    <p class="muted">Scan this QR code with Google Authenticator, 1Password, or Apple Passwords, then enter the 6-digit code.</p>
+    <div style="background:#fff; padding:16px; border-radius:12px; display:inline-block; margin:12px 0;">
+      <img src="{{ qr_uri }}" alt="TOTP QR code" width="180" height="180">
+    </div>
+    <p class="mono muted">Manual secret: <strong style="color:var(--ink)">{{ secret }}</strong></p>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="code">6-digit authenticator code</label>
+        <input id="code" name="code" type="text" inputmode="numeric" pattern="\d{6}" required autocomplete="one-time-code" autofocus>
+      </div>
+      <button class="btn primary" type="submit">Verify & Enable 2FA</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

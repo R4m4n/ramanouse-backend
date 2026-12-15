@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% block title %}Contact & Grievance Inbox{% endblock %}
+{% block content %}
+<h1>Contact & Grievance Inbox</h1>
+<div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+  <a class="btn {{ 'primary' if not enquiry_type }}" href="{{ url_for('admin.messages_list') }}">All Types</a>
+  {% for et in ['general', 'support', 'partnerships', 'press', 'careers', 'privacy', 'grievance', 'security'] %}
+    <a class="btn {{ 'primary' if enquiry_type == et }}" href="{{ url_for('admin.messages_list', type=et, status=status or '') }}">{{ et }}</a>
+  {% endfor %}
+</div>
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>Reference</th><th>Type</th><th>From</th><th>Subject</th><th>Status</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+      {% for m in items %}
+      <tr>
+        <td class="mono">{{ m.reference_code }}</td>
+        <td class="mono">{{ m.enquiry_type }}</td>
+        <td>{{ m.name }}<br><span class="mono muted">{{ m.email }}</span></td>
+        <td>{{ m.subject }}</td>
+        <td><span class="pill {{ 'warn' if m.status == 'new' else 'ok' }}">{{ m.status }}</span></td>
+        <td class="mono">{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td><a href="{{ url_for('admin.message_detail', msg_id=m.id) }}">Open →</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted">No messages found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

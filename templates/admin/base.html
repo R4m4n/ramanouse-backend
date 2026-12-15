@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Admin{% endblock %} · Ramanouse Labs</title>
+  <style>
+    :root {
+      --bg: #020D0B;
+      --surface: #062A24;
+      --surface2: #0A3830;
+      --border: rgba(241, 246, 244, 0.14);
+      --ink: #F1F6F4;
+      --muted: #9FB8B1;
+      --brand: #00D98B;
+      --accent: #FF9932;
+      --danger: #FF6B6B;
+      --mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 var(--sans); }
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+    header.top { position: sticky; top: 0; z-index: 10; background: rgba(2, 13, 11, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    header.top .wrap { display: flex; align-items: center; gap: 20px; min-height: 60px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+    .brand { font: 700 18px/1 var(--sans); color: var(--ink); letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); display: inline-block; }
+    .brand small { font: 500 10px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+    nav.main { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+    nav.main a { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 7px 11px; border-radius: 999px; }
+    nav.main a:hover { color: var(--ink); text-decoration: none; background: rgba(241, 246, 244, 0.06); }
+    nav.main a.on { background: var(--ink); color: #02201B; }
+    .who { display: flex; align-items: center; gap: 10px; font: 11px var(--mono); color: var(--muted); }
+    h1 { font: 600 28px/1.15 var(--sans); letter-spacing: -0.02em; margin: 28px 0 8px; }
+    h2 { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 28px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    .split { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .big { font: 600 32px/1.1 var(--mono); margin: 8px 0 4px; color: var(--ink); }
+    .muted { color: var(--muted); }
+    .mono { font-family: var(--mono); font-size: 12px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font: 500 11px var(--mono); border: 1px solid var(--border); }
+    .pill.ok { color: var(--brand); border-color: rgba(0, 217, 139, 0.35); }
+    .pill.warn { color: var(--accent); border-color: rgba(255, 153, 50, 0.4); background: rgba(255, 153, 50, 0.14); }
+    .pill.bad { color: var(--danger); border-color: rgba(255, 107, 107, 0.4); }
+    .btn { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--ink); cursor: pointer; }
+    .btn:hover { border-color: var(--ink); text-decoration: none; }
+    .btn.primary { background: var(--ink); color: #02201B; border-color: var(--ink); font-weight: 600; }
+    .btn.primary:hover { background: var(--brand); border-color: var(--brand); }
+    .btn.danger { border-color: rgba(255, 107, 107, 0.5); color: var(--danger); }
+    .tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    form.stack { display: grid; gap: 16px; }
+    .row2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font: 500 12px var(--mono); color: var(--muted); }
+    input[type=text], input[type=email], input[type=password], input[type=number], input[type=url], select, textarea {
+      width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font: 14px/1.5 var(--sans);
+    }
+    textarea.code { font: 13px/1.55 var(--mono); min-height: 220px; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+    .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }
+    .flash { padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface2); margin: 16px 0; }
+    .flash.error { border-color: rgba(255, 107, 107, 0.5); color: #ffd4d4; }
+    .flash.ok { border-color: rgba(0, 217, 139, 0.45); }
+    .prose-preview { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow: auto; max-height: 620px; }
+    .prose-preview table { margin: 12px 0; border: 1px solid var(--border); }
+    .diff-line { font: 12px/1.5 var(--mono); padding: 2px 8px; white-space: pre-wrap; }
+    .diff-add { background: rgba(0, 217, 139, 0.14); color: #8ff5cd; }
+    .diff-del { background: rgba(255, 107, 107, 0.14); color: #ffb4b4; }
+    .diff-meta { color: var(--accent); }
+    footer { color: var(--muted); font: 11px var(--mono); padding: 40px 0; }
+  </style>
+</head>
+<body>
+{% if current_user.is_authenticated and session.get('admin_2fa_verified') %}
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><span class="dot"></span> ramanouse. <small>Admin</small></a>
+    <nav class="main" aria-label="Admin navigation">
+      <a href="{{ url_for('admin.dashboard') }}" class="{{ 'on' if page == 'dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('admin.settings') }}" class="{{ 'on' if page == 'settings' }}">Settings</a>
+      <a href="{{ url_for('admin.divisions_list') }}" class="{{ 'on' if page == 'divisions' }}">Divisions</a>
+      <a href="{{ url_for('admin.products_list') }}" class="{{ 'on' if page == 'products' }}">Products</a>
+      <a href="{{ url_for('admin.legal_list') }}" class="{{ 'on' if page == 'legal' }}">Legal</a>
+      <a href="{{ url_for('admin.blog_list') }}" class="{{ 'on' if page == 'blog' }}">Blog</a>
+      <a href="{{ url_for('admin.team_list') }}" class="{{ 'on' if page == 'team' }}">Team</a>
+      <a href="{{ url_for('admin.jobs_list') }}" class="{{ 'on' if page == 'jobs' }}">Jobs</a>
+      <a href="{{ url_for('admin.applications_list') }}" class="{{ 'on' if page == 'applications' }}">Applications</a>
+      <a href="{{ url_for('admin.messages_list') }}" class="{{ 'on' if page == 'messages' }}">Inbox</a>
+      <a href="{{ url_for('admin.media_library') }}" class="{{ 'on' if page == 'media' }}">Media</a>
+      <a href="{{ url_for('admin.redirects_list') }}" class="{{ 'on' if page == 'redirects' }}">Redirects</a>
+      <a href="{{ url_for('admin.audit_list') }}" class="{{ 'on' if page == 'audit' }}">Audit</a>
+    </nav>
+    <div class="who">
+      <span>{{ current_user.email }}</span>
+      <form method="post" action="{{ url_for('admin.logout') }}" style="margin:0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div>
+</header>
+{% endif %}
+<main class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in messages %}
+      <div class="flash {{ cat }}">{{ m }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="wrap">Ramanouse Labs LLP Admin · Private Internal Console</footer>
+</body>
+</html>

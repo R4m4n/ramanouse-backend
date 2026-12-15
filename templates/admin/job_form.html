@@ -1,0 +1,53 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit ' + job.title if job.id else 'New Job' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' + job.title if job.id else 'New Job' }}</h1>
+<form method="post" class="stack card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row2">
+    <div class="field"><label for="title">Job Title</label><input id="title" name="title" type="text" value="{{ job.title or '' }}" required></div>
+    <div class="field"><label for="slug">Slug</label><input id="slug" name="slug" type="text" value="{{ job.slug or '' }}"></div>
+    <div class="field">
+      <label for="division_id">Division (optional)</label>
+      <select id="division_id" name="division_id">
+        <option value="">Group / Shared</option>
+        {% for d in divisions %}<option value="{{ d.id }}" {{ 'selected' if job.division_id == d.id }}>{{ d.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field"><label for="department">Department</label><input id="department" name="department" type="text" value="{{ job.department or 'Engineering' }}"></div>
+    <div class="field"><label for="location">Location</label><input id="location" name="location" type="text" value="{{ job.location or 'India' }}"></div>
+    <div class="field">
+      <label for="remote">Work Mode</label>
+      <select id="remote" name="remote">
+        {% for rm in ['remote', 'hybrid', 'onsite'] %}
+        <option value="{{ rm }}" {{ 'selected' if job.remote == rm }}>{{ rm }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="employment_type">Employment Type (Schema.org)</label>
+      <select id="employment_type" name="employment_type">
+        {% for et in ['FULL_TIME', 'PART_TIME', 'CONTRACTOR', 'INTERN'] %}
+        <option value="{{ et }}" {{ 'selected' if job.employment_type == et }}>{{ et }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        {% for st in ['draft', 'open', 'closed'] %}
+        <option value="{{ st }}" {{ 'selected' if job.status == st }}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field"><label for="valid_through">Valid Through (YYYY-MM-DD)</label><input id="valid_through" name="valid_through" type="text" value="{{ job.valid_through or '' }}"></div>
+    <div class="field"><label for="salary_min">Salary Min</label><input id="salary_min" name="salary_min" type="number" value="{{ job.salary_min if job.salary_min is not none else '' }}"></div>
+    <div class="field"><label for="salary_max">Salary Max</label><input id="salary_max" name="salary_max" type="number" value="{{ job.salary_max if job.salary_max is not none else '' }}"></div>
+    <div class="field"><label for="salary_currency">Currency</label><input id="salary_currency" name="salary_currency" type="text" value="{{ job.salary_currency or 'INR' }}"></div>
+  </div>
+  <div class="field"><label for="description_md">Role Overview (Markdown)</label><textarea id="description_md" name="description_md" class="code">{{ job.description_md or '' }}</textarea></div>
+  <div class="field"><label for="responsibilities_md">Responsibilities (Markdown)</label><textarea id="responsibilities_md" name="responsibilities_md" class="code">{{ job.responsibilities_md or '' }}</textarea></div>
+  <div class="field"><label for="requirements_md">Requirements (Markdown)</label><textarea id="requirements_md" name="requirements_md" class="code">{{ job.requirements_md or '' }}</textarea></div>
+  <div><button class="btn primary" type="submit">Save Role</button></div>
+</form>
+{% endblock %}

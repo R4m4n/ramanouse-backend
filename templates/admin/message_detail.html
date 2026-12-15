@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ msg.reference_code }}{% endblock %}
+{% block content %}
+<p class="mono"><a href="{{ url_for('admin.messages_list') }}">← Back to Inbox</a></p>
+<h1>[{{ msg.enquiry_type | upper }}] {{ msg.subject }}</h1>
+<div class="split">
+  <div class="card stack">
+    <div><span class="mono muted">REFERENCE:</span> <strong class="mono">{{ msg.reference_code }}</strong></div>
+    <div><span class="mono muted">FROM:</span> {{ msg.name }} &lt;{{ msg.email }}&gt;</div>
+    <div><span class="mono muted">PRODUCT:</span> {{ msg.product.name if msg.product else 'N/A' }}</div>
+    {% if msg.extra %}
+      <div><span class="mono muted">EXTRA FIELDS:</span> <pre class="mono" style="margin:6px 0;">{{ msg.extra | tojson(indent=2) }}</pre></div>
+    {% endif %}
+    <div>
+      <h2 style="margin-top:8px;">Message</h2>
+      <p style="white-space:pre-wrap;">{{ msg.body }}</p>
+    </div>
+    <div>
+      <a class="btn primary" href="mailto:{{ msg.email }}?subject=Re:%20[{{ msg.reference_code }}]%20{{ msg.subject | urlencode }}">Reply by Email</a>
+    </div>
+  </div>
+  <form method="post" class="card stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 style="margin-top:0;">Workflow Status</h2>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        {% for st in ['new', 'in_progress', 'resolved'] %}
+        <option value="{{ st }}" {{ 'selected' if msg.status == st }}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div><button class="btn primary" type="submit">Update Status</button></div>
+  </form>
+</div>
+{% endblock %}

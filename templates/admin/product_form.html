@@ -1,0 +1,114 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit ' + prod.name if prod.id else 'New Product' }}{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+  <h1>{{ 'Edit ' + prod.name if prod.id else 'New Product' }}</h1>
+  {% if prod.id %}
+  <div style="display:flex; gap:10px;">
+    <a class="btn" href="{{ url_for('admin.product_media', product_id=prod.id) }}">Media Gallery</a>
+    <a class="btn" href="{{ url_for('admin.product_inventory', product_id=prod.id) }}">Privacy Inventory & SDKs</a>
+  </div>
+  {% endif %}
+</div>
+<form method="post" enctype="multipart/form-data" class="stack card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row2">
+    <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" value="{{ prod.name or '' }}" required></div>
+    <div class="field"><label for="slug">Slug</label><input id="slug" name="slug" type="text" value="{{ prod.slug or '' }}"></div>
+    <div class="field">
+      <label for="division_id">Primary Division</label>
+      <select id="division_id" name="division_id">
+        {% for d in divisions %}
+          <option value="{{ d.id }}" {{ 'selected' if prod.division_id == d.id }}>{{ d.number_label }} — {{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        {% for st in ['live', 'beta', 'coming_soon', 'retired'] %}
+          <option value="{{ st }}" {{ 'selected' if prod.status == st }}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="product_type">Type</label>
+      <select id="product_type" name="product_type">
+        {% for pt in ['web', 'mobile_app', 'game', 'saas', 'store', 'ai'] %}
+          <option value="{{ pt }}" {{ 'selected' if prod.product_type == pt }}>{{ pt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field"><label for="platforms">Platforms (comma-separated)</label><input id="platforms" name="platforms" type="text" value="{{ (prod.platforms or []) | join(', ') }}"></div>
+  </div>
+  <div class="field"><label for="tagline">Tagline</label><input id="tagline" name="tagline" type="text" value="{{ prod.tagline or '' }}"></div>
+  <div class="field"><label for="short_description">Short Description</label><textarea id="short_description" name="short_description" rows="2">{{ prod.short_description or '' }}</textarea></div>
+  <div class="field"><label for="long_description_md">Long Description (Markdown)</label><textarea id="long_description_md" name="long_description_md" class="code">{{ prod.long_description_md or '' }}</textarea></div>
+
+  <div class="row2">
+    <div class="field"><label for="website_url">Website URL</label><input id="website_url" name="website_url" type="url" value="{{ prod.website_url or '' }}"></div>
+    <div class="field"><label for="play_store_url">Google Play URL</label><input id="play_store_url" name="play_store_url" type="url" value="{{ prod.play_store_url or '' }}"></div>
+    <div class="field"><label for="app_store_url">Apple App Store URL</label><input id="app_store_url" name="app_store_url" type="url" value="{{ prod.app_store_url or '' }}"></div>
+    <div class="field"><label for="launch_date">Launch Date</label><input id="launch_date" name="launch_date" type="text" value="{{ prod.launch_date or '' }}"></div>
+  </div>
+
+  <div class="row2">
+    <div class="field"><label for="logo_file">Upload Logo (WebP converted)</label><input id="logo_file" name="logo_file" type="file" accept="image/*"><input name="logo_url" type="text" value="{{ prod.logo or '' }}" placeholder="Or URL"></div>
+    <div class="field"><label for="cover_file">Upload Cover (WebP converted)</label><input id="cover_file" name="cover_file" type="file" accept="image/*"><input name="cover_url" type="text" value="{{ prod.cover or '' }}" placeholder="Or URL"></div>
+  </div>
+
+  <div class="field">
+    <label>Cross-list in additional divisions</label>
+    <div style="display:flex; gap:14px; flex-wrap:wrap;">
+      {% for d in divisions %}
+      <label class="check"><input type="checkbox" name="cross_division_ids" value="{{ d.id }}" {{ 'checked' if d in (prod.cross_divisions or []) }}> {{ d.number_label }} {{ d.name }}</label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="field"><label for="tech_tags">Tech Tags (comma-separated)</label><input id="tech_tags" name="tech_tags" type="text" value="{{ (prod.tech_tags or []) | join(', ') }}"></div>
+    <div class="field"><label for="sort_order">Sort Order</label><input id="sort_order" name="sort_order" type="number" value="{{ prod.sort_order or 0 }}"></div>
+  </div>
+
+  <div class="field"><label for="features">Features (JSON list of {title, desc, icon})</label><textarea id="features" name="features" class="code" style="min-height:140px;">{{ (prod.features or []) | tojson(indent=2) }}</textarea></div>
+  <div class="field"><label for="faq">FAQ (JSON list of {q, a})</label><textarea id="faq" name="faq" class="code" style="min-height:120px;">{{ (prod.faq or []) | tojson(indent=2) }}</textarea></div>
+  <div class="field"><label for="other_links">Other Links (JSON list of {label, url})</label><textarea id="other_links" name="other_links" class="code" style="min-height:90px;">{{ (prod.other_links or []) | tojson(indent=2) }}</textarea></div>
+
+  <h2>Legal & Store Compliance</h2>
+  <div class="row2">
+    <div class="field">
+      <label for="legal_mode">Legal Mode</label>
+      <select id="legal_mode" name="legal_mode">
+        <option value="hosted" {{ 'selected' if prod.legal_mode == 'hosted' }}>Hosted on ramanouse.com</option>
+        <option value="external" {{ 'selected' if prod.legal_mode == 'external' }}>External (301 redirect)</option>
+      </select>
+    </div>
+    <div class="field"><label for="external_privacy_url">External Privacy URL</label><input id="external_privacy_url" name="external_privacy_url" type="url" value="{{ prod.external_privacy_url or '' }}"></div>
+    <div class="field"><label for="external_terms_url">External Terms URL</label><input id="external_terms_url" name="external_terms_url" type="url" value="{{ prod.external_terms_url or '' }}"></div>
+    <div class="field"><label for="external_deletion_url">External Deletion URL</label><input id="external_deletion_url" name="external_deletion_url" type="url" value="{{ prod.external_deletion_url or '' }}"></div>
+  </div>
+  <div style="display:flex; gap:18px; flex-wrap:wrap;">
+    <label class="check"><input type="checkbox" name="has_ads" {{ 'checked' if prod.has_ads }}> Shows Ads</label>
+    <label class="check"><input type="checkbox" name="has_iap" {{ 'checked' if prod.has_iap }}> In-App Purchases</label>
+    <label class="check"><input type="checkbox" name="has_accounts" {{ 'checked' if prod.has_accounts }}> Has User Accounts</label>
+    <label class="check"><input type="checkbox" name="child_directed" {{ 'checked' if prod.child_directed }}> Child-Directed (COPPA/Families)</label>
+    <label class="check"><input type="checkbox" name="uses_att" {{ 'checked' if prod.uses_att }}> Uses Apple ATT</label>
+  </div>
+  <div class="row2">
+    <div class="field"><label for="account_deletion_in_app">In-App Deletion Path</label><textarea id="account_deletion_in_app" name="account_deletion_in_app" rows="2">{{ prod.account_deletion_in_app or '' }}</textarea></div>
+    <div class="field"><label for="account_deletion_web">Web Deletion Path</label><textarea id="account_deletion_web" name="account_deletion_web" rows="2">{{ prod.account_deletion_web or '' }}</textarea></div>
+  </div>
+
+  <h2>SEO & Visibility</h2>
+  <div class="row2">
+    <div class="field"><label for="seo_title">SEO Title</label><input id="seo_title" name="seo_title" type="text" value="{{ prod.seo_title or '' }}"></div>
+    <div class="field"><label for="seo_description">SEO Description</label><input id="seo_description" name="seo_description" type="text" value="{{ prod.seo_description or '' }}"></div>
+  </div>
+  <div style="display:flex; gap:18px; flex-wrap:wrap;">
+    <label class="check"><input type="checkbox" name="is_featured" {{ 'checked' if prod.is_featured }}> Featured on Home</label>
+    <label class="check"><input type="checkbox" name="is_visible" {{ 'checked' if prod.is_visible is not sameas false }}> Visible on public site</label>
+  </div>
+  <div><button class="btn primary" type="submit">Save Product</button></div>
+</form>
+{% endblock %}

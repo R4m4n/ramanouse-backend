@@ -1,0 +1,104 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+  <h1>Dashboard</h1>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <form method="post" action="{{ url_for('admin.revalidate_all') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn primary" type="submit">Revalidate Website Cache</button>
+    </form>
+    <form method="post" action="{{ url_for('admin.run_retention_now') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn" type="submit">Run Retention Cleanup</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="mono muted">NEW MESSAGES</div>
+    <div class="big">{{ new_messages }}</div>
+    <a href="{{ url_for('admin.messages_list') }}">Open Inbox →</a>
+  </div>
+  <div class="card">
+    <div class="mono muted">NEW APPLICATIONS</div>
+    <div class="big">{{ new_applications }}</div>
+    <a href="{{ url_for('admin.applications_list') }}">Review CVs →</a>
+  </div>
+  <div class="card">
+    <div class="mono muted">DRAFT BLOG POSTS</div>
+    <div class="big">{{ draft_posts_count }}</div>
+    <a href="{{ url_for('admin.blog_list') }}">Manage Blog →</a>
+  </div>
+  <div class="card">
+    <div class="mono muted">UNPUBLISHED LEGAL DOCS</div>
+    <div class="big">{{ draft_legal_count }}</div>
+    <a href="{{ url_for('admin.legal_list') }}">Legal Console →</a>
+  </div>
+</div>
+
+<h2>Legal Docs With Unresolved Placeholders ({{ unresolved_legal | length }})</h2>
+{% if unresolved_legal %}
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Document</th><th>Status</th><th>Missing Fields / Placeholders</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for item in unresolved_legal %}
+        <tr>
+          <td><strong>{{ item.title }}</strong><br><span class="mono muted">{{ item.slug }}</span></td>
+          <td><span class="pill warn">{{ item.status }}</span></td>
+          <td class="mono">{{ item.missing | join(', ') }}</td>
+          <td><a href="{{ url_for('admin.legal_edit', doc_id=item.document_id) }}">Edit / Publish →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Fill company facts in <a href="{{ url_for('admin.settings') }}">Settings</a> so every legal placeholder resolves before publishing.</p>
+{% else %}
+  <div class="card"><span class="pill ok">All legal placeholders resolved</span></div>
+{% endif %}
+
+<div class="split">
+  <div>
+    <h2>Recent Contact Messages</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Ref</th><th>Type</th><th>Subject</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for m in recent_msgs %}
+          <tr>
+            <td class="mono"><a href="{{ url_for('admin.message_detail', msg_id=m.id) }}">{{ m.reference_code }}</a></td>
+            <td class="mono">{{ m.enquiry_type }}</td>
+            <td>{{ m.subject }}</td>
+            <td><span class="pill {{ 'warn' if m.status == 'new' else 'ok' }}">{{ m.status }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="muted">No messages yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div>
+    <h2>Recent Job Applications</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Candidate</th><th>Role</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for a in recent_apps %}
+          <tr>
+            <td><a href="{{ url_for('admin.application_detail', app_id=a.id) }}">{{ a.name }}</a></td>
+            <td>{{ a.job.title if a.job else '—' }}</td>
+            <td><span class="pill {{ 'warn' if a.status == 'new' else 'ok' }}">{{ a.status }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="muted">No applications yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

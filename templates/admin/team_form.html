@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit ' + member.name if member.id else 'New Team Member' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' + member.name if member.id else 'New Team Member' }}</h1>
+<form method="post" enctype="multipart/form-data" class="stack card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row2">
+    <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" value="{{ member.name or '' }}" required></div>
+    <div class="field"><label for="slug">Slug</label><input id="slug" name="slug" type="text" value="{{ member.slug or '' }}"></div>
+    <div class="field"><label for="role">Role / Title</label><input id="role" name="role" type="text" value="{{ member.role or '' }}"></div>
+    <div class="field"><label for="sort_order">Sort Order</label><input id="sort_order" name="sort_order" type="number" value="{{ member.sort_order or 0 }}"></div>
+  </div>
+  <div class="field"><label for="bio">Short Bio</label><textarea id="bio" name="bio" rows="3">{{ member.bio or '' }}</textarea></div>
+  <div class="field"><label for="photo_file">Photo (WebP converted)</label><input id="photo_file" name="photo_file" type="file" accept="image/*"><input name="photo_url" type="text" value="{{ member.photo or '' }}" placeholder="Or URL"></div>
+  <div class="field"><label for="links">Social Links (JSON)</label><input id="links" name="links" type="text" class="mono" value='{{ (member.links or {}) | tojson }}'></div>
+  <div style="display:flex; gap:18px; flex-wrap:wrap;">
+    <label class="check"><input type="checkbox" name="show_on_site" {{ 'checked' if member.show_on_site }}> Show on /team</label>
+    <label class="check"><input type="checkbox" name="is_author" {{ 'checked' if member.is_author }}> Blog author</label>
+  </div>
+  <div><button class="btn primary" type="submit">Save Team Member</button></div>
+</form>
+{% endblock %}

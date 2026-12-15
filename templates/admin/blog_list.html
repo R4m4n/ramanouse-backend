@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% block title %}Blog{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+  <h1>Blog Posts</h1>
+  <a class="btn primary" href="{{ url_for('admin.blog_edit') }}">New Article</a>
+</div>
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>Title</th><th>Status</th><th>Tags</th><th>Published</th><th></th></tr></thead>
+    <tbody>
+      {% for p in posts %}
+      <tr>
+        <td><strong>{{ p.title }}</strong><br><span class="mono muted">{{ p.slug }}</span></td>
+        <td><span class="pill {{ 'ok' if p.status == 'published' else 'warn' }}">{{ p.status }}</span></td>
+        <td class="mono">{{ p.tags | map(attribute='name') | join(', ') }}</td>
+        <td class="mono">{{ p.published_at.strftime('%Y-%m-%d') if p.published_at else '—' }}</td>
+        <td><a href="{{ url_for('admin.blog_edit', post_id=p.id) }}">Edit →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

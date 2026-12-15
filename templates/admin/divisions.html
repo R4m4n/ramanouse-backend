@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% block title %}Divisions{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+  <h1>Divisions</h1>
+  <a class="btn primary" href="{{ url_for('admin.division_edit') }}">New Division</a>
+</div>
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>#</th><th>Name</th><th>Slug</th><th>Tagline</th><th>Visible</th><th></th></tr></thead>
+    <tbody>
+      {% for d in divisions %}
+      <tr>
+        <td class="mono">{{ d.number_label }}</td>
+        <td><strong>{{ d.name }}</strong></td>
+        <td class="mono">{{ d.slug }}</td>
+        <td>{{ d.tagline }}</td>
+        <td><span class="pill {{ 'ok' if d.is_visible else 'warn' }}">{{ 'Yes' if d.is_visible else 'Hidden' }}</span></td>
+        <td><a href="{{ url_for('admin.division_edit', division_id=d.id) }}">Edit →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

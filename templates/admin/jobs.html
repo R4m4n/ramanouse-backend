@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+  <h1>Jobs & Open Roles</h1>
+  <a class="btn primary" href="{{ url_for('admin.job_edit') }}">Post Role</a>
+</div>
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>Title</th><th>Department</th><th>Location</th><th>Type</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for j in jobs %}
+      <tr>
+        <td><strong>{{ j.title }}</strong><br><span class="mono muted">{{ j.slug }}</span></td>
+        <td>{{ j.department }}</td>
+        <td>{{ j.location }} ({{ j.remote }})</td>
+        <td class="mono">{{ j.employment_type }}</td>
+        <td><span class="pill {{ 'ok' if j.status == 'open' else 'warn' }}">{{ j.status }}</span></td>
+        <td><a href="{{ url_for('admin.job_edit', job_id=j.id) }}">Edit →</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="muted">No job postings yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

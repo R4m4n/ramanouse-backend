@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}Site Settings{% endblock %}
+{% block content %}
+<h1>Site Settings & Company Legal Facts</h1>
+<p class="muted">Legal documents resolve placeholders directly from these fields. Publishing a legal document is blocked until every referenced field is filled.</p>
+<form method="post" class="stack card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Corporate Identity</h2>
+  <div class="row2">
+    <div class="field"><label for="legal_name">Legal Name</label><input id="legal_name" name="legal_name" type="text" value="{{ settings.legal_name }}" required></div>
+    <div class="field"><label for="brand_name">Brand Name</label><input id="brand_name" name="brand_name" type="text" value="{{ settings.brand_name }}" required></div>
+    <div class="field"><label for="llpin">LLPIN</label><input id="llpin" name="llpin" type="text" value="{{ settings.llpin }}"></div>
+    <div class="field"><label for="incorporation_date">Incorporation Date</label><input id="incorporation_date" name="incorporation_date" type="text" value="{{ settings.incorporation_date }}"></div>
+    <div class="field"><label for="city_for_jurisdiction">Jurisdiction City</label><input id="city_for_jurisdiction" name="city_for_jurisdiction" type="text" value="{{ settings.city_for_jurisdiction }}"></div>
+    <div class="field"><label for="gstin">GSTIN (optional)</label><input id="gstin" name="gstin" type="text" value="{{ settings.gstin }}"></div>
+  </div>
+  <div class="field"><label for="registered_address">Registered Office Address</label><textarea id="registered_address" name="registered_address" rows="2">{{ settings.registered_address }}</textarea></div>
+  <div class="field"><label for="designated_partners">Designated Partners (JSON list)</label><input id="designated_partners" name="designated_partners" type="text" class="mono" value='{{ settings.designated_partners | tojson }}'></div>
+
+  <h2>Official Emails & Grievance Officer</h2>
+  <div class="row2">
+    <div class="field"><label for="general_email">General Email</label><input id="general_email" name="general_email" type="email" value="{{ settings.general_email }}"></div>
+    <div class="field"><label for="support_email">Support Email</label><input id="support_email" name="support_email" type="email" value="{{ settings.support_email }}"></div>
+    <div class="field"><label for="privacy_email">Privacy Email</label><input id="privacy_email" name="privacy_email" type="email" value="{{ settings.privacy_email }}"></div>
+    <div class="field"><label for="legal_email">Legal Email</label><input id="legal_email" name="legal_email" type="email" value="{{ settings.legal_email }}"></div>
+    <div class="field"><label for="press_email">Press Email</label><input id="press_email" name="press_email" type="email" value="{{ settings.press_email }}"></div>
+    <div class="field"><label for="careers_email">Careers Email</label><input id="careers_email" name="careers_email" type="email" value="{{ settings.careers_email }}"></div>
+    <div class="field"><label for="security_email">Security Email</label><input id="security_email" name="security_email" type="email" value="{{ settings.security_email }}"></div>
+    <div class="field"><label for="business_hours">Business Hours (IST)</label><input id="business_hours" name="business_hours" type="text" value="{{ settings.business_hours }}"></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label for="grievance_officer_name">Grievance Officer Name</label><input id="grievance_officer_name" name="grievance_officer_name" type="text" value="{{ settings.grievance_officer_name }}"></div>
+    <div class="field"><label for="grievance_designation">Grievance Officer Designation</label><input id="grievance_designation" name="grievance_designation" type="text" value="{{ settings.grievance_designation }}"></div>
+    <div class="field"><label for="grievance_email">Grievance Email</label><input id="grievance_email" name="grievance_email" type="email" value="{{ settings.grievance_email }}"></div>
+    <div class="field"><label for="grievance_phone">Grievance Phone</label><input id="grievance_phone" name="grievance_phone" type="text" value="{{ settings.grievance_phone }}"></div>
+  </div>
+  <div class="field"><label for="grievance_address">Grievance Address (defaults to Registered Address if blank)</label><textarea id="grievance_address" name="grievance_address" rows="2">{{ settings.grievance_address }}</textarea></div>
+
+  <h2>Homepage Numbers, Socials & app-ads.txt</h2>
+  <div class="field"><label for="socials">Social Links (JSON object)</label><textarea id="socials" name="socials" class="code" style="min-height:90px;">{{ settings.socials | tojson(indent=2) }}</textarea></div>
+  <div class="field"><label for="home_stats">Home Numbers Strip (JSON array of {label, value, note})</label><textarea id="home_stats" name="home_stats" class="code" style="min-height:110px;">{{ settings.home_stats | tojson(indent=2) }}</textarea></div>
+  <div class="field"><label for="announcement_banner">Announcement Banner (JSON)</label><textarea id="announcement_banner" name="announcement_banner" class="code" style="min-height:80px;">{{ settings.announcement_banner | tojson(indent=2) }}</textarea></div>
+  <div class="field"><label for="app_ads_txt">app-ads.txt (served at /app-ads.txt)</label><textarea id="app_ads_txt" name="app_ads_txt" class="code" style="min-height:110px;">{{ settings.app_ads_txt }}</textarea></div>
+
+  <h2>Retention Policies</h2>
+  <div class="row2">
+    <div class="field"><label for="cv_retention_months">Delete CVs after (months)</label><input id="cv_retention_months" name="cv_retention_months" type="number" min="1" value="{{ settings.cv_retention_months }}"></div>
+    <div class="field"><label for="contact_anonymize_months">Anonymize contact messages after (months)</label><input id="contact_anonymize_months" name="contact_anonymize_months" type="number" min="1" value="{{ settings.contact_anonymize_months }}"></div>
+  </div>
+  <div><button class="btn primary" type="submit">Save Settings & Revalidate</button></div>
+</form>
+{% endblock %}

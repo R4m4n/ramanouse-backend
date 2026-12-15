@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block title %}Legal Documents{% endblock %}
+{% block content %}
+<h1>Legal Documents & Versions</h1>
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>Document</th><th>Scope</th><th>Published</th><th>Latest</th><th>Placeholder Check</th><th></th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.doc.title }}</strong><br><span class="mono muted">{{ r.doc.slug }}</span></td>
+        <td class="mono">{{ r.doc.scope }}</td>
+        <td>{% if r.published %}<span class="pill ok">v{{ r.published.version }} · {{ r.published.effective_date }}</span>{% else %}<span class="pill warn">Unpublished</span>{% endif %}</td>
+        <td class="mono">{{ r.latest.version if r.latest else '—' }} ({{ r.latest.status if r.latest else 'none' }})</td>
+        <td>{% if r.missing %}<span class="pill bad">Missing: {{ r.missing | join(', ') }}</span>{% else %}<span class="pill ok">Ready</span>{% endif %}</td>
+        <td><a href="{{ url_for('admin.legal_edit', doc_id=r.doc.id) }}">Editor / Publish →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<p class="mono"><a href="{{ url_for('admin.applications_list') }}">← Back to Applications</a></p>
+<h1>{{ item.name }} — {{ item.job.title if item.job else 'Role' }}</h1>
+<div class="split">
+  <div class="card stack">
+    <div><span class="mono muted">EMAIL:</span> {{ item.email }}</div>
+    <div><span class="mono muted">PHONE:</span> {{ item.phone or '—' }}</div>
+    <div><span class="mono muted">LOCATION:</span> {{ item.location or '—' }}</div>
+    <div><span class="mono muted">LINKS:</span> <span class="mono">{{ item.links | tojson }}</span></div>
+    <div><span class="mono muted">CONSENT POLICY:</span> {{ item.consent_policy_version }} ({{ item.consent_at.strftime('%Y-%m-%d %H:%M UTC') }})</div>
+    <div>
+      <span class="mono muted">PRIVATE CV:</span>
+      <a class="btn primary" href="{{ url_for('admin.download_cv', token=cv_token) }}" style="margin-left:8px;">Download CV ({{ item.cv_original_name }})</a>
+    </div>
+    <div>
+      <h2 style="margin-top:8px;">Cover Note</h2>
+      <p style="white-space:pre-wrap;">{{ item.cover_note or 'No cover note provided.' }}</p>
+    </div>
+  </div>
+  <div class="card stack">
+    <h2 style="margin-top:0;">Review Actions</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="status">
+      <div class="field">
+        <label for="status">Application Status</label>
+        <select id="status" name="status">
+          {% for st in ['new', 'reviewing', 'shortlisted', 'rejected', 'hired'] %}
+          <option value="{{ st }}" {{ 'selected' if item.status == st }}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div><button class="btn primary" type="submit">Update Status</button></div>
+    </form>
+    <hr style="border-color:var(--border); width:100%;">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="delete">
+      <button class="btn danger" type="submit">Delete Application & Purge CV</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

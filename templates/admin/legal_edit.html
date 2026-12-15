@@ -1,0 +1,71 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ doc.title }}{% endblock %}
+{% block content %}
+<p class="mono"><a href="{{ url_for('admin.legal_list') }}">← All Legal Documents</a></p>
+<h1>{{ doc.title }}</h1>
+<p class="mono muted">Slug: {{ doc.slug }} · Scope: {{ doc.scope }}</p>
+
+{% if missing %}
+<div class="flash error">
+  <strong>Cannot publish yet:</strong> unresolved placeholders: <span class="mono">{{ missing | join(', ') }}</span>.
+  Update <a href="{{ url_for('admin.settings') }}">Settings</a> or this document before publishing.
+</div>
+{% endif %}
+
+<div class="split">
+  <form method="post" class="stack card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="save_draft">
+    <input type="hidden" name="version_id" value="{{ current_ver.id if current_ver and current_ver.status == 'draft' else '' }}">
+    <h2 style="margin-top:0;">Markdown Editor (creates new draft if current is published)</h2>
+    <div class="row2">
+      <div class="field"><label for="version">Version Label</label><input id="version" name="version" type="text" value="{{ current_ver.version if current_ver else '1.0' }}" required></div>
+      <div class="field"><label for="effective_date">Effective Date (YYYY-MM-DD)</label><input id="effective_date" name="effective_date" type="text" value="{{ current_ver.effective_date if current_ver and current_ver.effective_date else '' }}" placeholder="2026-12-15"></div>
+    </div>
+    <div class="field"><label for="change_summary">Change Summary</label><input id="change_summary" name="change_summary" type="text" value="{{ current_ver.change_summary if current_ver else '' }}"></div>
+    <div class="field"><label for="content_md">Markdown Content</label><textarea id="content_md" name="content_md" class="code" style="min-height:420px;">{{ current_ver.content_md if current_ver else '' }}</textarea></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn primary" type="submit">Save Draft</button>
+    </div>
+  </form>
+
+  <div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h2 style="margin:0; border:none;">Resolved Preview</h2>
+        {% if current_ver and current_ver.status == 'draft' %}
+        <form method="post" action="{{ url_for('admin.legal_publish', doc_id=doc.id, version_id=current_ver.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="effective_date" value="{{ current_ver.effective_date or '' }}">
+          <button class="btn primary" type="submit">Publish Version {{ current_ver.version }}</button>
+        </form>
+        {% endif %}
+      </div>
+      <div class="prose-preview" style="margin-top:12px;">{{ preview_html | safe }}</div>
+    </div>
+
+    {% if diff_rows %}
+    <div class="card" style="margin-top:16px;">
+      <h2 style="margin-top:0;">Diff vs Published Version</h2>
+      <div style="max-height:280px; overflow:auto; border:1px solid var(--border); border-radius:10px; padding:8px; background:var(--bg);">
+        {% for d in diff_rows %}
+          <div class="diff-line diff-{{ d.kind }}">{{ d.line }}</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card" style="margin-top:16px;">
+      <h2 style="margin-top:0;">Versions</h2>
+      <ul style="list-style:none; padding:0; margin:0; display:grid; gap:8px;">
+        {% for v in doc.versions %}
+        <li style="display:flex; justify-content:space-between; align-items:center;">
+          <a href="{{ url_for('admin.legal_edit', doc_id=doc.id, version_id=v.id) }}" class="mono">v{{ v.version }}</a>
+          <span class="pill {{ 'ok' if v.status == 'published' else 'warn' }}">{{ v.status }} · {{ v.effective_date or 'no date' }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

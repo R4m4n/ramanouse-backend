@@ -1,0 +1,93 @@
+{% extends "admin/base.html" %}
+{% block title %}Privacy Inventory · {{ prod.name }}{% endblock %}
+{% block content %}
+<p class="mono"><a href="{{ url_for('admin.product_edit', product_id=prod.id) }}">← Back to {{ prod.name }}</a></p>
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+  <h1>Data Inventory & SDKs — {{ prod.name }}</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="generate_drafts">
+    <button class="btn primary" type="submit">Generate Legal Drafts From Inventory</button>
+  </form>
+</div>
+
+<h2>Data Types Collected (Play Data Safety / App Privacy)</h2>
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>Category</th><th>Data Type</th><th>Flags</th><th>Purpose</th><th>Retention</th><th></th></tr></thead>
+    <tbody>
+      {% for item in prod.data_inventory %}
+      <tr>
+        <td><strong>{{ item.data_category }}</strong></td>
+        <td>{{ item.data_type }}</td>
+        <td class="mono">{{ 'Collected ' if item.collected }}{{ 'Shared ' if item.shared }}{{ 'Optional ' if item.optional }}{{ 'Ephemeral' if item.ephemeral }}</td>
+        <td>{{ (item.purpose or []) | join(', ') }}</td>
+        <td>{{ item.retention }}</td>
+        <td>
+          <form method="post" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="del_data">
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            <button class="btn danger" type="submit">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<form method="post" class="stack card" style="margin-top:16px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="action" value="add_data">
+  <div class="row2">
+    <div class="field"><label for="data_category">Data Category</label><input id="data_category" name="data_category" type="text" placeholder="Personal info / Diagnostics / Device IDs" required></div>
+    <div class="field"><label for="data_type">Data Type</label><input id="data_type" name="data_type" type="text" required></div>
+    <div class="field"><label for="purpose">Purposes (comma-separated)</label><input id="purpose" name="purpose" type="text" placeholder="App functionality, Analytics"></div>
+    <div class="field"><label for="retention">Retention</label><input id="retention" name="retention" type="text" placeholder="Until account deletion"></div>
+  </div>
+  <div style="display:flex; gap:16px; flex-wrap:wrap;">
+    <label class="check"><input type="checkbox" name="collected" checked> Collected</label>
+    <label class="check"><input type="checkbox" name="shared"> Shared</label>
+    <label class="check"><input type="checkbox" name="optional"> Optional</label>
+    <label class="check"><input type="checkbox" name="ephemeral"> Ephemeral</label>
+  </div>
+  <div class="field"><label for="notes">Notes</label><input id="notes" name="notes" type="text"></div>
+  <div><button class="btn primary" type="submit">Add Data Type</button></div>
+</form>
+
+<h2>Third-Party SDKs</h2>
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>SDK</th><th>Purpose</th><th>Privacy Policy URL</th><th></th></tr></thead>
+    <tbody>
+      {% for s in prod.sdks %}
+      <tr>
+        <td><strong>{{ s.name }}</strong></td>
+        <td>{{ s.purpose }}</td>
+        <td class="mono"><a href="{{ s.privacy_url }}" target="_blank" rel="noopener">{{ s.privacy_url }}</a></td>
+        <td>
+          <form method="post" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="del_sdk">
+            <input type="hidden" name="sdk_id" value="{{ s.id }}">
+            <button class="btn danger" type="submit">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<form method="post" class="stack card" style="margin-top:16px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="action" value="add_sdk">
+  <div class="row2">
+    <div class="field"><label for="sdk_name">SDK Name</label><input id="sdk_name" name="name" type="text" required></div>
+    <div class="field"><label for="sdk_purpose">Purpose</label><input id="sdk_purpose" name="purpose" type="text" required></div>
+    <div class="field"><label for="sdk_url">Privacy Policy URL</label><input id="sdk_url" name="privacy_url" type="url"></div>
+  </div>
+  <div><button class="btn primary" type="submit">Add SDK</button></div>
+</form>
+{% endblock %}
