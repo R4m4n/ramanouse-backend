@@ -32,7 +32,9 @@ services:
       SQLALCHEMY_DATABASE_URI: mysql+pymysql://ramanouse:${MYSQL_PASSWORD:-ramanouse}@db:3306/ramanouse?charset=utf8mb4
       UPLOAD_PUBLIC_DIR: /data/uploads/public
       UPLOAD_PRIVATE_DIR: /data/uploads/private
-      FRONTEND_URL: http://web:3000
+      FRONTEND_URL: ${FRONTEND_URL:-http://host.docker.internal:3000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - uploads-public:/data/uploads/public
       - uploads-private:/data/uploads/private
@@ -65,29 +67,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    restart: unless-stopped
-
-  web:
-    build:
-      context: ../ramanouse-frontend
-      dockerfile: Dockerfile
-      args:
-        API_URL: http://api:8000
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.ramanouse.com}
-        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://ramanouse.com}
-    container_name: ramanouse_web
-    env_file:
-      - path: ../ramanouse-frontend/.env.local
-        required: false
-    environment:
-      API_URL: http://api:8000
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.ramanouse.com}
-      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://ramanouse.com}
-      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-change-me-revalidate-secret}
-    ports:
-      - "127.0.0.1:3000:3000"
-    depends_on:
-      - api
     restart: unless-stopped
 
 volumes:

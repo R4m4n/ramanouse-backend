@@ -12,7 +12,4 @@ until curl -sf http://127.0.0.1:8000/healthz >/dev/null; do
 done
 echo "API is healthy."
 
-echo "3. Building and starting Next.js frontend (with live API reachable for SSG)..."
-docker compose up -d --build web
-
-echo "4. Deployment complete."
+echo "3. Backend deployment complete (db, api, worker). Deploy/start ramanouse-frontend separately against http://127.0.0.1:8000 or https://api.ramanouse.com."

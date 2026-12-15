@@ -41,6 +41,6 @@ Tests use isolated SQLite temp files in `tests/conftest.py` and cover public API
 ## Production Docker Deploy
 See [docker-compose.yml](docker-compose.yml), [deploy/nginx.conf](deploy/nginx.conf), and [deploy/deploy.sh](deploy/deploy.sh).
 
-- **API + Worker + Frontend + MySQL + Redis**: `docker compose --env-file .env.prod up -d --build`
+- **MySQL + API + Worker (Backend only)**: `docker compose --env-file .env.prod up -d --build` (or `./deploy/deploy.sh`; `ramanouse-frontend` is deployed separately)
 - **Database + Uploads Backup**: `./scripts/backup.sh`
 - Refer to `/Users/raman/Documents/Ramanouse/ramanouse/RAMANOUSE_WEBSITE_ARCHITECTURE.md` for full endpoint, schema, and compliance documentation.
