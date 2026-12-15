@@ -42,7 +42,7 @@ class Config:
     SITE_URL = os.getenv('SITE_URL', 'https://ramanouse.com').rstrip('/')
     API_URL = os.getenv('API_URL', 'https://api.ramanouse.com').rstrip('/')
     CORS_ORIGINS = _env_list('CORS_ORIGINS', 'https://ramanouse.com')
-    FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://127.0.0.1:3001').rstrip('/')
+    FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://127.0.0.1:3002').rstrip('/')
     REVALIDATE_SECRET = os.getenv('REVALIDATE_SECRET', '')
     REVALIDATE_TIMEOUT = float(os.getenv('REVALIDATE_TIMEOUT', 5))
 
