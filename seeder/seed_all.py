@@ -15,6 +15,7 @@ from models.media import Redirect
 from models.products import Product, ProductDataInventory, ProductSdk
 from models.site_settings import SiteSetting
 from seeder.legal_drafts import COMPANY_LEGAL_DRAFTS
+from seeder.monitor_listing import MONITOR_LISTING, MONITOR_SLUG
 from services.legal_service import LegalService
 
 
@@ -408,52 +409,10 @@ def seed_products(divs: dict[str, Division]) -> dict[str, Product]:
             ],
         },
         {
-            'slug': 'ramanouse-monitor',
-            'name': 'Ramanouse Monitor',
+            'slug': MONITOR_SLUG,
             'division_id': divs['apps'].id,
             'cross': [],
-            'tagline': 'Know the moment anything goes down.',
-            'short_description': (
-                'Free uptime monitoring for websites, APIs, servers, databases and cron jobs, with instant alerts '
-                'on email, Slack, Discord, Telegram and Teams, plus public status pages.'
-            ),
-            'long_description_md': (
-                'Ramanouse Monitor checks your services from the internet on a schedule, keeps every result, opens an '
-                'incident when something stays down, and alerts your team the moment it happens.\n\n'
-                'Monitor HTTP endpoints and keywords, TCP ports, ping, DNS records and SSL certificates, run health '
-                'queries against MySQL, PostgreSQL, Redis and MongoDB, and catch silent cron-job failures with '
-                'heartbeat monitors.\n\n'
-                'Invite your team with roles, publish a branded status page with 90-day uptime, embed uptime badges, '
-                'schedule maintenance windows, and automate everything through a REST API. Free while in beta.'
-            ),
-            'status': 'beta',
-            'product_type': 'saas',
-            'platforms': ['Web'],
-            'website_url': 'https://monitor.ramanouse.com',
-            'other_links': [
-                {'label': 'Docs & API', 'url': 'https://monitor.ramanouse.com/docs'},
-                {'label': 'Pricing', 'url': 'https://monitor.ramanouse.com/pricing'},
-            ],
-            'features': [
-                {'title': '11 check types', 'desc': 'HTTP, keyword, TCP, ping, DNS, SSL expiry, MySQL, PostgreSQL, Redis, MongoDB and heartbeats.', 'icon': 'activity'},
-                {'title': 'Alerts where you work', 'desc': 'Email, Slack, Discord, Telegram, Microsoft Teams, Google Chat and signed webhooks.', 'icon': 'bell-ring'},
-                {'title': 'Public status pages', 'desc': 'Branded pages with live status, 90-day uptime bars and incident history.', 'icon': 'globe'},
-                {'title': 'Incidents & history', 'desc': 'Retry-confirmed incidents, response-time charts and a full alert log.', 'icon': 'line-chart'},
-                {'title': 'Teams & workspaces', 'desc': 'Invite teammates as owner, admin, editor or viewer across multiple workspaces.', 'icon': 'users'},
-                {'title': 'REST API & badges', 'desc': 'Manage monitors with API keys and embed status/uptime badges in READMEs.', 'icon': 'code'},
-            ],
-            'tech_tags': ['Flask', 'MySQL', 'APScheduler', 'Jinja', 'REST API'],
-            'is_featured': True,
-            'sort_order': 7,
-            'legal_mode': 'external',
-            'external_privacy_url': 'https://monitor.ramanouse.com/privacy',
-            'external_terms_url': 'https://monitor.ramanouse.com/terms',
-            'external_deletion_url': 'https://monitor.ramanouse.com/privacy',
-            'faq': [
-                {'q': 'Is Ramanouse Monitor free?', 'a': 'Yes. It is free while in beta: up to 50 monitors per workspace with checks as often as every minute.'},
-                {'q': 'Can it monitor private servers?', 'a': 'Checks run from the public internet, so targets must be publicly reachable. Use heartbeat monitors for jobs inside private networks.'},
-                {'q': 'How do I delete my data?', 'a': 'Delete a workspace from its settings or your whole account from Account settings; data is removed from live systems immediately.'},
-            ],
+            **MONITOR_LISTING,
         },
     ]
 
