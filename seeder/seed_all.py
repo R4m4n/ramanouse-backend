@@ -102,8 +102,8 @@ def seed_divisions() -> dict[str, Division]:
             'sort_order': 3,
             'tagline': 'Focused mobile and web utilities built for daily reliability.',
             'description_md': (
-                'Apps & Web develops everyday cross-platform mobile and web products, starting with the '
-                '**The Modern Reveal** iOS and Android reader alongside upcoming utility apps.'
+                'Apps & Web develops everyday cross-platform mobile and web products, starting with '
+                '**The Modern Reveal** Android reader alongside upcoming utility apps.'
             ),
             'seo_title': 'Apps & Web Division',
             'seo_description': 'Consumer web and mobile applications from Ramanouse Labs.',
@@ -172,8 +172,9 @@ def seed_products(divs: dict[str, Division]) -> dict[str, Product]:
             ),
             'status': 'live',
             'product_type': 'web',
-            'platforms': ['Web', 'Android', 'iOS'],
+            'platforms': ['Web', 'Android'],
             'website_url': 'https://themodernreveal.com',
+            'play_store_url': 'https://play.google.com/store/apps/details?id=com.ramanouse.tmr',
             'other_links': [
                 {'label': 'Fact Check Hub', 'url': 'https://themodernreveal.com/fact-check'},
                 {'label': 'Sections Directory', 'url': 'https://themodernreveal.com/sections'},
@@ -218,7 +219,7 @@ def seed_products(divs: dict[str, Division]) -> dict[str, Product]:
             ),
             'status': 'live',
             'product_type': 'ai',
-            'platforms': ['Web', 'Android', 'iOS'],
+            'platforms': ['Web', 'Android'],
             'website_url': 'https://themodernreveal.com/tmr-ai',
             'features': [
                 {'title': 'Strict source grounding', 'desc': 'Operates solely on reports listed on the story page — no external knowledge injection.', 'icon': 'file-check'},
@@ -637,7 +638,7 @@ Rather than forcing every product into one template, we organize our work into f
 
 1. **Media** — [The Modern Reveal (TMR)](/products/the-modern-reveal), helping readers compare how hundreds of outlets report the same event.
 2. **Games** — Cooperative physics and asymmetric strategy titles including [Co-op Off-road](/products/co-op-off-road) and [Paper Trail](/products/paper-trail).
-3. **Apps & Web** — Everyday mobile and web software, anchored by TMR on iOS and Android.
+3. **Apps & Web** — Everyday mobile and web software, anchored by TMR on the web and Android.
 4. **AI & Dev Tools** — Applied systems like [Kibbar](/products/kibbar) for mobile release teams and [TMR.AI](/products/tmr-ai) for strictly source-grounded synthesis.
 5. **Consumer Brands** — [Rrii](/products/rrii), crafting natural charcoal-free cow dung incense and wooden holders.
 
